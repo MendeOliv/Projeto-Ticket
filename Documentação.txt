@@ -1,0 +1,391 @@
+1. OBJETIVO DO SISTEMA 
+
+O QCCTICKET será um sistema web para gestão de suporte técnico da empresa. 
+
+O sistema servirá para: 
+
+abrir tickets  
+
+acompanhar problemas  
+
+controlar SLA  
+
+organizar o Helpdesk  
+
+gerar relatórios  
+
+melhorar o suporte técnico  
+
+Tudo ficará centralizado num único portal web.  
+
+Forma 
+
+2. ÁREAS DO SISTEMA 
+
+Redes, Sistemas & Helpdesk 
+
+Responsável por: 
+
+internet  
+
+impressoras  
+
+computadores  
+
+acessos  
+
+emails  
+
+suporte técnico  
+
+Responsáveis 
+
+Erivaldo Guimarães  
+
+João Geraldo  
+
+Forma 
+
+Desenvolvimento 
+
+Responsável por: 
+
+sistemas  
+
+bugs  
+
+aplicações  
+
+melhorias  
+
+automações  
+
+Responsável 
+
+Carlos Vissesse  
+
+Forma 
+
+3. FUNCIONALIDADES PRINCIPAIS 
+
+Login e Segurança 
+
+O sistema terá: 
+
+login  
+
+logout  
+
+recuperação de senha  
+
+timeout automático  
+
+permissões por utilizador  
+
+Forma 
+
+Abertura de Tickets 
+
+O utilizador poderá: 
+
+abrir ticket  
+
+anexar imagem ou documento  
+
+escolher prioridade  
+
+acompanhar estado do ticket  
+
+Forma 
+
+Estados do Ticket 
+
+Aberto  
+
+Em Progresso  
+
+Reencaminhado  
+
+Resolvido  
+
+Fechado  
+
+Forma 
+
+4. PERFIL CLIENTE 
+
+O sistema terá um perfil específico chamado: 
+
+Cliente Operacional 
+
+Clientes permitidos: 
+
+ENSA  
+
+Africell  
+
+Multichoice  
+
+BAI  
+
+Q-EASY 
+
+Forma 
+
+Funcionamento do Cliente 
+
+Ao abrir ticket, o cliente deverá: 
+
+escolher a opção “Cliente”  
+
+selecionar a operação  
+
+informar apenas o nome  
+
+descrever a situação  
+
+anexar imagem ou documento (opcional)  
+
+⚠️ O cliente não precisará colocar email. 
+
+Forma 
+
+Permissões do Cliente 
+
+O cliente poderá: 
+
+abrir tickets  
+
+acompanhar estado do ticket  
+
+visualizar respostas do suporte  
+
+acessar base de conhecimento  
+
+consultar soluções técnicas básicas  
+
+Forma 
+
+Restrições 
+
+O cliente NÃO poderá: 
+
+visualizar tickets de outras operações  
+
+acessar relatórios internos  
+
+visualizar produtividade técnica  
+
+acessar áreas administrativas  
+
+Forma 
+
+5. SLA AUTOMÁTICO 
+
+Prioridade 
+
+Tempo 
+
+Alta 
+
+4h 
+
+Média 
+
+24h 
+
+Baixa 
+
+72h 
+
+O sistema enviará alertas automáticos quando: 
+
+SLA estiver próximo do limite  
+
+ticket estiver atrasado  
+
+ticket for reencaminhado  
+
+Forma 
+
+6. DASHBOARD 
+
+O sistema mostrará: 
+
+tickets abertos  
+
+tickets resolvidos  
+
+SLA em risco  
+
+produtividade  
+
+tickets por área  
+
+Forma 
+
+7. RELATÓRIOS 
+
+Exportação: 
+
+PDF  
+
+Excel  
+
+Filtros: 
+
+data  
+
+técnico  
+
+prioridade  
+
+área  
+
+Forma 
+
+8. BASE DE CONHECIMENTO 
+
+Objetivo 
+
+Reduzir tickets repetitivos e ajudar utilizadores. 
+
+Forma 
+
+Conteúdo 
+
+Exemplos: 
+
+sem internet  
+
+email não abre  
+
+senha bloqueada  
+
+computador lento  
+
+falha no sistema operacional  
+
+procedimentos internos  
+
+Forma 
+
+Acesso do Cliente 
+
+Os clientes poderão visualizar: 
+
+Conteúdo operacional 
+
+problemas comuns da operação  
+
+falhas frequentes  
+
+procedimentos rápidos  
+
+Conteúdo técnico geral 
+
+problemas básicos  
+
+soluções simples  
+
+orientações rápidas  
+
+Forma 
+
+9. TIPOS DE UTILIZADORES 
+
+Admin 
+
+Controle total do sistema. 
+
+Forma 
+
+Diretor Geral 
+
+Visualização total sem permissões de alteração. 
+
+Forma 
+
+Responsáveis das Áreas 
+
+Podem: 
+
+atribuir tarefas  
+
+visualizar produtividade  
+
+acompanhar SLA  
+
+Forma 
+
+Técnicos 
+
+Podem: 
+
+atualizar tickets  
+
+resolver tickets  
+
+comentar tickets  
+
+Forma 
+
+Utilizador Comum 
+
+Pode: 
+
+abrir ticket  
+
+acompanhar ticket  
+
+responder tickets  
+
+Forma 
+
+Cliente Operacional 
+
+Pode: 
+
+abrir ticket  
+
+acompanhar ticket  
+
+acessar base de conhecimento  
+
+visualizar apenas tickets da sua operação  
+
+Forma 
+
+10. FUNCIONAMENTO DO SISTEMA 
+
+Fluxo simples 
+
+Cliente ou utilizador abre ticket  
+
+Helpdesk recebe notificação  
+
+Helpdesk valida situação  
+
+Resolve ou encaminha  
+
+Desenvolvimento recebe caso necessário  
+
+Ticket é resolvido  
+
+Utilizador confirma solução  
+
+11. TESTES E VALIDAÇÃO (FASE 5)
+
+- Foi implementado um runner de testes embutido no ficheiro QCCTICKET/QCCTICKET.html.
+- Cobertura básica: carregamento de utilizadores e tickets, presença de campos obrigatórios,
+  cálculo de SLA, renderização das secções e criação/remoção temporária de ticket.
+- Como executar: abrir a aplicação, iniciar sessão como Admin (admin / admin123) e clicar em "🧪 Testes" na topbar.
+
+12. DEPLOY E DOCUMENTAÇÃO (FASE 6)
+
+- Adicionado README.md com instruções de execução local e notas para produção.
+- Dados são demo (in-memory). Para produção é necessário um backend (API + BD) e autenticação segura.
+
+Concluído em: 09/05/2026
+
+ 

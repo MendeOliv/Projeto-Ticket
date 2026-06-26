@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCCTICKET — Quality Contact Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">QCCTICKET</div>
+    <div class="login-sub">Quality Contact Center · Sistema de TI</div>
+    <div class="form-group">
+      <label>Utilizador</label>
+      <input type="text" id="login-user" placeholder="ex: admin">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="••••••••">
+    </div>
+    <button class="btn primary" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()">Entrar no sistema</button>
+    <button class="btn sm" style="width:100%;justify-content:center;margin-top:8px" onclick="recoverPassword()">Recuperar senha</button>
+    <div style="margin-top:16px;font-size:11px;color:var(--text3);text-align:center">
+      Ambiente de testes: use as credenciais fornecidas pelo administrador.
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand"><span class="dot"></span>QCCTICKET</div>
+    <div class="sub">Quality Contact Center</div>
+  </div>
+
+  <div class="nav-section">Principal</div>
+  <button class="nav-item active" id="nav-dashboard" onclick="showSection('dashboard',this)">
+    <span class="icon">📊</span><span>Dashboard</span>
+  </button>
+  <button class="nav-item" id="nav-tickets" onclick="showSection('tickets',this)">
+    <span class="icon">🎫</span><span>Tickets</span>
+    <span class="nav-badge" id="badge-open">0</span>
+  </button>
+  <button class="nav-item" id="nav-new-ticket" onclick="showSection('novo-ticket',this)">
+    <span class="icon">➕</span><span>Novo Ticket</span>
+  </button>
+
+  <div class="nav-section" id="nav-ti-section">Gestão de TI</div>
+  <button class="nav-item" id="nav-relatorios" onclick="showSection('relatorios',this)">
+    <span class="icon">📈</span><span>Relatórios</span>
+  </button>
+  <button class="nav-item" id="nav-users" onclick="showSection('utilizadores',this)">
+    <span class="icon">👥</span><span>Utilizadores</span>
+  </button>
+  <button class="nav-item" id="nav-ranking" onclick="showSection('ranking',this)">
+    <span class="icon">🏆</span><span>Top Técnicos</span>
+  </button>
+  <button class="nav-item" id="nav-audit" onclick="showSection('auditoria',this)">
+    <span class="icon">🔍</span><span>Auditoria</span>
+  </button>
+
+  <div class="nav-section">Suporte</div>
+  <button class="nav-item" id="nav-kb" onclick="showSection('base-conhecimento',this)">
+    <span class="icon">📚</span><span>Base de Conhecimento</span>
+  </button>
+  <button class="nav-item" id="nav-training" onclick="showSection('treinamento',this)">
+    <span class="icon">🎓</span><span>Treinamento + Quiz</span>
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="user-pill" onclick="showSection('perfil',document.getElementById('btn-perfil'))">
+      <div class="avatar blue" id="sidebar-avatar">AD</div>
+      <div class="user-info">
+        <div class="name" id="sidebar-name">Admin</div>
+        <div class="role" id="sidebar-role">Administrador</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div id="sla-alert" style="display:none" class="badge amber">⚠ SLA em risco</div>
+      <button class="btn sm" id="run-tests-btn" style="display:none" onclick="runSelfTests()">🧪 Testes</button>
+      <button class="btn sm" id="topbar-new-ticket" onclick="showSection('novo-ticket',null)">+ Novo Ticket</button>
+      <button class="btn sm" onclick="logout('Logout manual')">Sair</button>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="section active">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Tickets por semana</div></div>
+          <div class="chart-bars" id="week-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Por prioridade</div></div>
+          <div class="mini-bars" id="priority-bars"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Tickets recentes</div><button class="btn sm" onclick="showSection('tickets',null)">Ver todos</button></div>
+          <div class="table-wrap" id="dash-recent"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">SLA em risco</div></div>
+          <div id="sla-risk-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKETS -->
+    <div id="section-tickets" class="section">
+      <div class="filter-row">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Pesquisar tickets..." id="search-input" oninput="renderTicketsTable()">
+        </div>
+        <select id="filter-status" onchange="renderTicketsTable()">
+          <option value="">Todos os estados</option>
+          <option>Aberto</option><option>Em Progresso</option><option>Aguardando Utilizador</option>
+          <option>Reencaminhado</option><option>Resolvido</option><option>Fechado</option>
+        </select>
+        <select id="filter-area" onchange="renderTicketsTable()">
+          <option value="">Todas as áreas</option>
+          <option>Redes & Sistemas</option><option>Desenvolvimento</option>
+        </select>
+        <select id="filter-prio" onchange="renderTicketsTable()">
+          <option value="">Todas as prioridades</option>
+          <option>Alta</option><option>Média</option><option>Baixa</option>
+        </select>
+        <button class="btn sm" onclick="exportTickets()">📥 Exportar</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table id="tickets-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Título</th><th>Área TI</th><th>Origem</th>
+                <th>Prioridade</th><th>Estado</th><th>SLA</th><th>Técnico</th><th>Data</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOVO TICKET -->
+    <div id="section-novo-ticket" class="section">
+      <div class="card" style="max-width:640px">
+        <div class="card-header"><div class="card-title">Abrir novo ticket</div></div>
+        <div class="form-row">
+          <div class="form-group" id="nt-origem-group">
+            <label class="required">Área de origem</label>
+            <select id="nt-origem">
+              <optgroup label="Operações">
+                <option>Africell</option><option>BAI</option><option>ENSA</option><option>Multichoice</option><option>Q-EASY</option>
+              </optgroup>
+              <optgroup label="Administração">
+                <option>Direção</option><option>RH</option><option>Finanças</option><option>Comercial</option>
+                <option>Auditoria</option><option>Serviços Gerais</option><option>Desenvolvimento</option>
+                <option>Redes Sistemas e Helpdesk</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group" id="nt-area-ti-group">
+            <label class="required">Área de TI</label>
+            <select id="nt-area-ti">
+              <option>Redes & Sistemas</option>
+              <option>Desenvolvimento</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required">Nome do solicitante</label>
+            <input type="text" id="nt-nome" placeholder="Nome completo">
+          </div>
+          <div class="form-group" id="nt-email-group">
+            <label class="required" id="nt-email-label">Email / Contacto</label>
+            <input type="text" id="nt-email" placeholder="email@quality.co.ao">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="required">Descrição do problema</label>
+          <textarea id="nt-descricao" rows="4" placeholder="Descreva o problema com o máximo de detalhe possível..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="required">Prioridade</label>
+            <select id="nt-prioridade">
+              <option>Alta</option><option selected>Média</option><option>Baixa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Anexo (opcional)</label>
+            <input type="file" id="nt-anexo" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx">
+          </div>
+        </div>
+        <div style="padding:10px 14px;background:var(--bg3);border-radius:var(--radius-sm);margin-bottom:16px;font-size:12px;color:var(--text2)">
+          💡 Antes de abrir o ticket, consulte a <a href="#" onclick="showSection('base-conhecimento',null);return false" style="color:var(--accent)">Base de Conhecimento</a> para ver se o problema já tem solução.
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" onclick="criarTicket()">Submeter ticket</button>
+          <button class="btn" onclick="showSection('tickets',null)">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div id="section-relatorios" class="section">
+      <div class="filter-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Data inicial</label>
+          <input type="date" id="rel-date-start" onchange="renderRelatorios()">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Data final</label>
+          <input type="date" id="rel-date-end" onchange="renderRelatorios()">
+        </div>
+        <select id="rel-filter-tecnico" onchange="renderRelatorios()">
+          <option value="">Todos os técnicos</option>
+        </select>
+        <select id="rel-filter-prio" onchange="renderRelatorios()">
+          <option value="">Todas as prioridades</option>
+          <option>Alta</option><option>Média</option><option>Baixa</option>
+        </select>
+        <select id="rel-filter-area" onchange="renderRelatorios()">
+          <option value="">Todas as áreas de TI</option>
+          <option>Redes & Sistemas</option><option>Desenvolvimento</option>
+        </select>
+        <button class="btn sm" onclick="clearReportFilters()">Limpar filtros</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Por área de TI</div></div>
+          <div class="mini-bars" id="rel-area"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Por origem</div></div>
+          <div class="mini-bars" id="rel-origem"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">SLA — cumprimento</div></div>
+          <div id="rel-sla" style="padding-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Relatório por técnico</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn sm" onclick="exportRelatorio('pdf')">📄 PDF</button>
+            <button class="btn sm" onclick="exportRelatorio('excel')">📊 Excel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Técnico</th><th>Área</th><th>Abertos</th><th>Resolvidos</th><th>SLA OK</th><th>Tempo médio</th></tr></thead>
+            <tbody id="rel-tecnico-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- UTILIZADORES -->
+    <div id="section-utilizadores" class="section">
+      <div class="filter-row">
+        <button class="btn primary" id="btn-new-user" onclick="openUserModal()">+ Novo utilizador</button>
+        <div style="margin-left:auto;font-size:12px;color:var(--text3)">Apenas TI pode criar contas</div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Nome</th><th>Perfil</th><th>Área</th><th>Último acesso</th><th>Estado</th><th>Ações</th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div id="section-ranking" class="section">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Top 3 — Mensal</div>
+            <select onchange="renderRanking(this.value,'mensal-list')" style="width:auto;padding:4px 8px;font-size:12px">
+              <option>Todos</option><option>Redes & Sistemas</option><option>Desenvolvimento</option>
+            </select>
+          </div>
+          <div id="mensal-list"></div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn sm" onclick="exportRelatorio('pdf')">📄 PDF</button>
+            <button class="btn sm" onclick="exportRelatorio('excel')">📊 Excel</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📅 Top 3 — Trimestral</div>
+          </div>
+          <div id="trimestral-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDITORIA -->
+    <div id="section-auditoria" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Log de auditoria</div>
+          <button class="btn sm" onclick="exportAudit()">📊 Exportar</button>
+        </div>
+        <div id="audit-log"></div>
+      </div>
+    </div>
+
+    <!-- BASE DE CONHECIMENTO -->
+    <div id="section-base-conhecimento" class="section">
+      <div style="margin-bottom:16px;display:flex;gap:8px;align-items:center">
+        <div class="search-bar" style="max-width:360px">
+          <span>🔍</span>
+          <input type="text" placeholder="Pesquisar artigos..." id="kb-search" oninput="renderKB()">
+        </div>
+        <select id="kb-cat" onchange="renderKB()" style="width:auto;padding:7px 10px;font-size:13px">
+          <option value="">Todas as categorias</option>
+          <option>Rede</option><option>Email</option><option>Acesso</option><option>Hardware</option><option>Software</option>
+        </select>
+        <select id="kb-type" onchange="renderKB()" style="width:auto;padding:7px 10px;font-size:13px">
+          <option value="">Todos os conteúdos</option>
+          <option value="operacional">Operacional</option>
+          <option value="tecnico">Técnico</option>
+          <option value="basico">Básico</option>
+        </select>
+        <button class="btn sm primary" id="kb-add-btn" onclick="openKBModal()" style="display:none">+ Novo artigo</button>
+      </div>
+      <div class="kb-grid" id="kb-grid"></div>
+      <!-- KB Article View -->
+      <div id="kb-article-view" style="display:none;margin-top:16px">
+        <button class="btn sm" onclick="closeKBArticle()" style="margin-bottom:12px">← Voltar</button>
+        <div class="card" style="max-width:600px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <span id="kb-art-cat" class="badge open"></span>
+          </div>
+          <h2 id="kb-art-title" style="font-size:16px;font-weight:600;margin-bottom:12px"></h2>
+          <div id="kb-art-content" style="font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-line"></div>
+          <div style="margin-top:16px;font-size:11px;color:var(--text3)" id="kb-art-updated"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TREINAMENTO + QUIZ -->
+    <div id="section-treinamento" class="section">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 Módulos de treinamento</div></div>
+          <div id="training-list"></div>
+        </div>
+        <div class="card" id="quiz-card">
+          <div class="card-header"><div class="card-title">🧠 Quiz rápido</div></div>
+          <div id="quiz-area"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title">📊 Maturidade dos utilizadores</div></div>
+        <div class="mini-bars" id="maturity-bars"></div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+</main>
+
+<!-- MODALS -->
+<div id="modal-container"></div>
+<div class="toast-container" id="toast-container"></div>
+<div id="loading-overlay" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.35);align-items:center;justify-content:center">
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:14px 18px;font-size:13px" id="loading-text">A carregar...</div>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
